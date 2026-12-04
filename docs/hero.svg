@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 200" font-family="Georgia, serif">
+  <rect width="880" height="200" rx="14" fill="#1d1714"/>
+  <g font-size="15" fill="#f3e6d6" text-anchor="middle">
+    <rect x="24" y="64" width="140" height="64" rx="8" fill="#2c221d" stroke="#e8743b"/>
+    <text x="94" y="92">lexer</text><text x="94" y="113" font-size="12" fill="#c9a98c">tokens, here-docs</text>
+    <rect x="194" y="64" width="140" height="64" rx="8" fill="#2c221d" stroke="#e8743b"/>
+    <text x="264" y="92">parser</text><text x="264" y="113" font-size="12" fill="#c9a98c">XCU 2.10 tree</text>
+    <rect x="364" y="64" width="150" height="64" rx="8" fill="#2c221d" stroke="#e8743b"/>
+    <text x="439" y="92">expansion</text><text x="439" y="113" font-size="12" fill="#c9a98c">split, glob, unquote</text>
+    <rect x="544" y="64" width="140" height="64" rx="8" fill="#2c221d" stroke="#e8743b"/>
+    <text x="614" y="92">execution</text><text x="614" y="113" font-size="12" fill="#c9a98c">fork, pipe, exec</text>
+    <rect x="714" y="64" width="142" height="64" rx="8" fill="#2c221d" stroke="#e8743b"/>
+    <text x="785" y="92">job control</text><text x="785" y="113" font-size="12" fill="#c9a98c">tcsetpgrp, traps</text>
+  </g>
+  <g stroke="#f2a65a" stroke-width="2" fill="none">
+    <path d="M164 96h30M334 96h30M514 96h30M684 96h30"/>
+  </g>
+  <text x="440" y="40" fill="#f2a65a" font-size="18" text-anchor="middle">tinderbox: a POSIX shell in C11</text>
+  <text x="440" y="170" fill="#c9a98c" font-size="13" text-anchor="middle" font-family="Menlo, monospace">tinderbox --trace-json trace.jsonl script.sh</text>
+</svg>

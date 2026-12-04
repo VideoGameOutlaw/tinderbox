@@ -1,0 +1,74 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  build-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            cc: gcc
+          - os: ubuntu-24.04
+            cc: clang
+          - os: macos-15
+            cc: clang
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: reference shells (dash and bash --posix on Ubuntu, /bin/sh on macOS)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y dash
+      - run: make -j4 CC=${{ matrix.cc }}
+      - name: every file compiles on its own
+        run: for f in src/*.c; do ${{ matrix.cc }} -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -ffp-contract=off -fsyntax-only "$f" || exit 1; done
+      - name: POSIX sh build script from another directory
+        run: cd / && sh "$GITHUB_WORKSPACE/build.sh" ${{ matrix.cc }}
+      - name: differential conformance suite
+        run: python3 tests/difftest.py --shell build/tinderbox --jobs 4 --json conformance.json -v
+      - name: job control and line editing on a pty
+        run: python3 tests/pty_jobs.py build/tinderbox
+      - name: pathological inputs (deep nesting, long lists and pipelines)
+        run: python3 tests/robust.py build/tinderbox
+  sanitizers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    env:
+      ASAN_OPTIONS: detect_leaks=0
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y dash
+      # ASan in older LLVM releases cannot map its shadow memory with the
+      # 32 bits of mmap randomisation that Ubuntu 24.04 runners use.
+      - run: sudo sysctl vm.mmap_rnd_bits=28
+      - run: make -j4 CC=clang CFLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer"
+      - run: python3 tests/difftest.py --shell build/tinderbox --jobs 4 --random 600 -v
+      - run: python3 tests/pty_jobs.py build/tinderbox
+      - run: python3 tests/robust.py build/tinderbox
+      - name: fuzz the parser and expansions (random bytes, token soup, nested words)
+        run: python3 tools/fuzz.py --shell build/tinderbox --count 1500 --jobs 4
+  planted-bugs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y dash
+      - run: sh tools/planted.sh
+  page:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: make -j4
+      - run: npm ci && npm run build
+        working-directory: web
+      - run: npx playwright install --with-deps chromium && npx playwright test
+        working-directory: web

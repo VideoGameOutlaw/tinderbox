@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tinderbox: a POSIX shell, traced</title>
+<meta name="description" content="Recorded runs of a POSIX shell written in C: tokens, parse trees, word expansion and processes.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M6 30 L17 12 L25 24 L20 33 Z" class="flint"/>
+      <rect x="23" y="26" width="13" height="5" rx="1.5" class="steel" transform="rotate(-28 29 28)"/>
+      <circle cx="27" cy="13" r="1.6" class="spark"/><circle cx="32" cy="9" r="1.1" class="spark"/>
+      <circle cx="33" cy="17" r="1.2" class="spark"/><circle cx="29" cy="5" r="0.8" class="spark"/>
+    </svg>
+    <div>
+      <h1>tinderbox</h1>
+      <p class="tagline">A POSIX shell in C, shown from the inside: recorded runs traced from tokens to forked processes.</p>
+    </div>
+  </div>
+  <a class="repo" href="https://github.com/VideoGameOutlaw/tinderbox">Source on GitHub</a>
+</header>
+
+<main>
+  <nav class="picker" aria-labelledby="picker-label">
+    <span id="picker-label" class="picker-label">Examples</span>
+    <div id="examples" class="picker-buttons" role="group" aria-labelledby="picker-label"></div>
+  </nav>
+  <p id="blurb" class="blurb"></p>
+
+  <div class="grid">
+    <section class="panel script" aria-labelledby="h-script">
+      <h2 id="h-script">Script</h2>
+      <pre id="source" class="code"></pre>
+    </section>
+    <section class="panel output" aria-labelledby="h-output">
+      <h2 id="h-output">Output</h2>
+      <p class="run-line"><code id="command"></code></p>
+      <h3>stdout</h3>
+      <pre id="stdout" class="code out"></pre>
+      <h3>stderr</h3>
+      <pre id="stderr" class="code out err"></pre>
+      <p id="status" class="exit"></p>
+    </section>
+
+    <section class="panel tokens" aria-labelledby="h-tokens">
+      <h2 id="h-tokens">Tokens</h2>
+      <p class="hint">What the lexer handed the parser, one complete command per row.</p>
+      <div id="tokens" class="scroller"></div>
+    </section>
+    <section class="panel tree" aria-labelledby="h-tree">
+      <h2 id="h-tree">Parse tree</h2>
+      <p class="hint">One tree per complete command. Fold any node.</p>
+      <div id="tree" class="scroller"></div>
+    </section>
+
+    <section class="panel expand" aria-labelledby="h-expand">
+      <h2 id="h-expand">Expansion</h2>
+      <p class="hint">Each word in order: parameter, command and arithmetic expansion, then field splitting, then pathname expansion and quote removal. Rows with only a final column are assignment values, case words and redirection targets.</p>
+      <div id="expand" class="scroller wide"></div>
+    </section>
+
+    <section class="panel timeline" aria-labelledby="h-timeline">
+      <h2 id="h-timeline">Timeline</h2>
+      <p class="hint">Process events in timestamp order, one lane per process. Step through them; the command each event belongs to lights up above.</p>
+      <div class="controls">
+        <button type="button" id="prev" aria-label="Previous event">&#9664;</button>
+        <button type="button" id="play" aria-label="Play">Play</button>
+        <button type="button" id="next" aria-label="Next event">&#9654;</button>
+        <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Timeline step">
+      </div>
+      <p id="step-status" class="step-status" role="status"></p>
+      <div id="lanes-head" class="lanes-head"></div>
+      <div id="timeline" class="scroller tall"></div>
+    </section>
+  </div>
+</main>
+<footer class="foot">
+  <p id="recorded"></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

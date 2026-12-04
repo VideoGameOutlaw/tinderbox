@@ -1,0 +1,9 @@
+# Format: section/case-name: reason (which shell does what)
+# Cases listed here are kept although the reference shells disagree; the runner excludes them from pass/fail.
+2.6.1-tilde/tilde-home-unset-value: POSIX leaves ~ with HOME unset unspecified (dash leaves it literal; bash and macOS sh expand to the passwd home directory)
+2.6.3-cmdsubst/cmdsubst-case-paren: POSIX requires $(case a in a) ...;; esac) to parse, but bash 3.2 (macOS /bin/sh and bash --posix) fails with a syntax error; dash parses it
+2.6.5-field-splitting/ifs-applies-to-expansion-result-only: POSIX splits only the results of expansions, never literal word text; dash does that, but bash 3.2 (macOS /bin/sh, bash --posix) also splits on the unquoted literal IFS characters of the word
+2.7.4-heredoc/heredoc-ifs-star-join: "$*" joins with the first IFS character even inside a here-document; dash does (a:b), bash 3.2 (macOS /bin/sh, bash --posix) joins with a space there
+2.9.4-compound/case-in-cmdsubst: same bash 3.2 parser bug as 2.6.3-cmdsubst/cmdsubst-case-paren: unparenthesised case patterns inside $( ) are a syntax error in bash 3.2 (macOS /bin/sh, bash --posix); dash parses them
+2.14-special-builtins/dot-args-positional: POSIX.1-2017 does not define arguments to the dot utility; dash ignores them, bash 3.2 sets the positional parameters for the sourced file
+2.14-special-builtins/dot-in-function: same as dot-args-positional (dot with extra arguments inside a function)
