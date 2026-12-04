@@ -100,8 +100,8 @@ echo ok
 ## semicolon-chains
 echo 1;echo 2;echo 3
 ## background-then-semicolon-newline
-echo a &
-echo b; wait
+echo a > bg.out &
+echo b; wait; cat bg.out
 ## amp-list-wait-dollar-bang-set
 true & [ -n "$!" ] && echo set; wait
 ## and-or-pipeline-negation

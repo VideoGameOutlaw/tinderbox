@@ -118,8 +118,16 @@ void jobs_child_reset(void) {
 }
 
 pid_t sh_fork(Job *job, int bg) {
+    /* An interactive shell ignores SIGTERM and SIGQUIT; a child inherits that until it resets its
+       signals below. If `kill %n` arrived in that window the signal would be lost, so the parent
+       waits on a pipe until the child has reset them (the child closes its end when it is ready). */
+    int sync[2] = {-1, -1};
+    if (g_interactive && pipe(sync) < 0) sync[0] = sync[1] = -1;
     pid_t pid = fork();
-    if (pid < 0) sh_errorf(2, "fork: %s", strerror(errno));
+    if (pid < 0) {
+        if (sync[0] >= 0) { close(sync[0]); close(sync[1]); }
+        sh_errorf(2, "fork: %s", strerror(errno));
+    }
     if (pid == 0) {
         int was_monitor = g_monitor;
         g_in_subshell = 1;
@@ -141,8 +149,15 @@ pid_t sh_fork(Job *job, int bg) {
         g_interactive = 0;
         jobs_child_reset();
         traps_child_reset();
+        if (sync[0] >= 0) { close(sync[0]); close(sync[1]); }  /* signals are reset: release the parent */
         if (g_trace_fd >= 0) trace_event("fork", "\"parent\":%ld", (long)getppid());
         return 0;
+    }
+    if (sync[0] >= 0) {
+        char c;
+        close(sync[1]);
+        while (read(sync[0], &c, 1) < 0 && errno == EINTR) {}
+        close(sync[0]);
     }
     if (job) {
         if (g_monitor) {
