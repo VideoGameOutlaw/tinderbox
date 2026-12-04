@@ -7,3 +7,9 @@
 2.9.4-compound/case-in-cmdsubst: same bash 3.2 parser bug as 2.6.3-cmdsubst/cmdsubst-case-paren: unparenthesised case patterns inside $( ) are a syntax error in bash 3.2 (macOS /bin/sh, bash --posix); dash parses them
 2.14-special-builtins/dot-args-positional: POSIX.1-2017 does not define arguments to the dot utility; dash ignores them, bash 3.2 sets the positional parameters for the sourced file
 2.14-special-builtins/dot-in-function: same as dot-args-positional (dot with extra arguments inside a function)
+2.11-signals-traps/sig-trap-print-shows-set: `trap` in a pipeline runs in a subshell; whether it lists the parent's traps there is unspecified in POSIX.1-2017 (dash and macOS sh print none, bash 5.2 --posix prints them); POSIX.1-2024 later required the parent's list
+2.11-signals-traps/sig-trap-print-in-subshell-reflects-parent: same as sig-trap-print-shows-set, in an explicit subshell
+2.6.6-pathname/dotfiles-not-matched-by-star: POSIX.1-2017 lets .* match . and .. (dash and bash 3.2 do); bash 5.2 never matches them (globskipdots, the POSIX.1-2024 rule)
+2.6.6-pathname/glob-count-dotfiles: same . and .. difference as dotfiles-not-matched-by-star
+2.7.4-heredoc/heredoc-ends-at-eof-unterminated: a here-document ended by end of file instead of its delimiter is not defined by POSIX; all shells print the body, bash 5 also warns on stderr
+builtins-getopts/getopts-arg-shorter-mid-cluster: replacing the positional parameters in the middle of an option cluster without resetting OPTIND is unspecified (dash reports 1, bash 5.2 reports 0 and a diagnostic)

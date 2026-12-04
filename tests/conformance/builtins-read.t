@@ -120,7 +120,7 @@ echo "$x"
 read x <<'E'
 a\\b
 E
-echo "$x"
+printf '%s\n' "$x"
 ## no-r-backslash-space-keeps-field
 read a b <<'E'
 x\ y z
@@ -145,7 +145,7 @@ echo "$x"
 read -r x <<'E'
 a\\b
 E
-echo "$x"
+printf '%s\n' "$x"
 ## r-with-vars
 read -r a b <<'E'
 x\y z

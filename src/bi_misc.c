@@ -106,8 +106,9 @@ int bi_cd(int argc, char **argv) {
         char cwd[4096];
         newpwd = xstrdup(getcwd(cwd, sizeof cwd) ? cwd : target);
     }
-    if (old) var_set("OLDPWD", old, 0);
-    var_set("PWD", newpwd, 0);
+    /* Exported, as dash and bash do, so child processes see where cd went (and came from). */
+    if (old) var_set("OLDPWD", old, V_EXPORT);
+    var_set("PWD", newpwd, V_EXPORT);
     if (print) {
         Str b;
         str_init(&b);
